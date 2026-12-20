@@ -1,0 +1,69 @@
+name: Préversion macOS 0.4.1
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/preview-0.4.1.yml']
+permissions:
+  contents: read
+concurrency:
+  group: taupe-preview-041
+  cancel-in-progress: false
+jobs:
+  prerelease:
+    if: github.repository == 'tgheza09-cpu/Taupe' && github.ref == 'refs/heads/main'
+    runs-on: macos-15
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - name: Construire et vérifier le ZIP
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = arm64
+          python3 -c 'import json; assert json.load(open("version.json")) == {"version":"0.4.1","build":41}'
+          python3 tools/audit.py
+          python3 build.py
+          mkdir "$RUNNER_TEMP/package" "$RUNNER_TEMP/extracted"
+          cp out/Taupe-0.4.1-local.zip "$RUNNER_TEMP/package/Taupe-0.4.1-macOS-AppleSilicon.zip"
+          cd "$RUNNER_TEMP/package"
+          unzip -t Taupe-0.4.1-macOS-AppleSilicon.zip
+          ditto -x -k Taupe-0.4.1-macOS-AppleSilicon.zip "$RUNNER_TEMP/extracted"
+          app="$RUNNER_TEMP/extracted/Taupe-0.4.1/Taupe.app"
+          test -x "$app/Contents/MacOS/Taupe"
+          codesign --verify --strict --deep "$app"
+          test -f "$app/Contents/Resources/LICENSE"
+          shasum -a 256 Taupe-0.4.1-macOS-AppleSilicon.zip > SHA256SUMS.txt
+      - name: Publier les fichiers de la préversion
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag=v0.4.1-preview
+          repo="$GITHUB_REPOSITORY"
+          test "$repo" = tgheza09-cpu/Taupe
+          if gh release view "$tag" --repo "$repo" >/dev/null 2>&1; then
+            echo 'Ce tag existe déjà. Aucun fichier ne sera écrasé.'
+            exit 1
+          fi
+          cd "$RUNNER_TEMP/package"
+          cat > "$RUNNER_TEMP/notes.md" <<'EOF'
+          Préversion de test de Taupe 0.4.1 pour **Mac Apple Silicon**, sous **macOS 13 ou ultérieur**.
+
+          Le ZIP contient Taupe.app. Il s’agit d’une compilation de développement non notariée par Apple ; macOS peut refuser son ouverture. Ne désactivez pas les protections de macOS. Testez avec des fichiers fictifs avant de l’utiliser sur vos données.
+
+          Le fichier `SHA256SUMS.txt` permet de vérifier l’intégrité du téléchargement. Les archives « Source code » contiennent le code et la licence GPLv3.
+          EOF
+          gh release create "$tag" --repo "$repo" --target "$GITHUB_SHA" --draft --prerelease --latest=false --title 'Taupe 0.4.1 · Préversion macOS' --notes-file "$RUNNER_TEMP/notes.md" Taupe-0.4.1-macOS-AppleSilicon.zip SHA256SUMS.txt
+          mkdir "$RUNNER_TEMP/relecture"
+          gh release download "$tag" --repo "$repo" --pattern '*.zip' --pattern 'SHA256SUMS.txt' --dir "$RUNNER_TEMP/relecture"
+          cd "$RUNNER_TEMP/relecture"
+          shasum -a 256 -c SHA256SUMS.txt
+          cmp SHA256SUMS.txt "$RUNNER_TEMP/package/SHA256SUMS.txt"
+          gh release edit "$tag" --repo "$repo" --draft=false --prerelease --latest=false
+          gh release view "$tag" --repo "$repo" --json url,isDraft,isPrerelease,assets
