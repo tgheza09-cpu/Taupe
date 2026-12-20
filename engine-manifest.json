@@ -1,0 +1,161 @@
+{
+  "upstream": "https://github.com/tw93/Mole",
+  "revision": "e9aa6e206cfbcf53554250af5c59e4224cdd2c02",
+  "license": "GPL-3.0-only",
+  "changes": "Private storage and NUL-delimited read-only preview. Only the preview dependencies used by Taupe are shipped. See build.py.",
+  "storage": "~/Library/Application Support/Taupe/",
+  "version": "1.77.0",
+  "tree": "b5876d809aae7b93dc62284dbcf990a9e9d54af5",
+  "files": [
+    {
+      "path": "bin/clean.sh",
+      "original_sha256": "fd999e2467f4451b8de170948eab7b1ce0570c7ad65e34b9570c0b0f11d724ef",
+      "sha256": "efae3030d7729be1535babe6a8050811bcd059ee130da20fe8c4426230305ed5",
+      "modified": true
+    },
+    {
+      "path": "lib/core/app_protection.sh",
+      "original_sha256": "18f388df40ae1852207414055fef0e40aaa062d200b1ede679791a1c1e512fcb",
+      "sha256": "18f388df40ae1852207414055fef0e40aaa062d200b1ede679791a1c1e512fcb",
+      "modified": false
+    },
+    {
+      "path": "lib/core/app_protection_data.sh",
+      "original_sha256": "2b34c7b311db6a7f96861a4bb16002d6f786c42b70395cf7b0197b5c736e791a",
+      "sha256": "2b34c7b311db6a7f96861a4bb16002d6f786c42b70395cf7b0197b5c736e791a",
+      "modified": false
+    },
+    {
+      "path": "lib/core/base.sh",
+      "original_sha256": "50e80345d8aa3ce6b76da7ce8d30433a9cb8d1b5c107acaa473944ea167a011b",
+      "sha256": "2391a392475564210f49857397ba751d70991398b92692870109d3dda738e10b",
+      "modified": true
+    },
+    {
+      "path": "lib/core/browser_clones.sh",
+      "original_sha256": "469afea72a37a74ef78039d57f20b402f7fe241c5ca66bb177be337a110f9128",
+      "sha256": "469afea72a37a74ef78039d57f20b402f7fe241c5ca66bb177be337a110f9128",
+      "modified": false
+    },
+    {
+      "path": "lib/core/bundle_resolver.sh",
+      "original_sha256": "50e37dbf533ad1a92e41f0bb8842acd508cab763f7517e7c5d0d569c09300123",
+      "sha256": "50e37dbf533ad1a92e41f0bb8842acd508cab763f7517e7c5d0d569c09300123",
+      "modified": false
+    },
+    {
+      "path": "lib/core/common.sh",
+      "original_sha256": "fd74358e9f40e03a764cd68678e2f12a892e247fc224bb98741eea6cfcdb66d9",
+      "sha256": "8fc566adf6402081ee3bf0089aca3f1cf5471c21355c15057ee8347ef178a82d",
+      "modified": true
+    },
+    {
+      "path": "lib/core/file_ops.sh",
+      "original_sha256": "36a754f2b473c816c942ed21072e3261ee200ea8e0d1e7119f26faaefb4cffa0",
+      "sha256": "5975137bcc359bc90bac3a6d20bfd491856b8dd5fca9547bab8f28515ba6cc29",
+      "modified": true
+    },
+    {
+      "path": "lib/core/help.sh",
+      "original_sha256": "c95c8686bba8555f9b3484be2d48740618c92c5304f9b41a33af3d2112b60e7a",
+      "sha256": "c95c8686bba8555f9b3484be2d48740618c92c5304f9b41a33af3d2112b60e7a",
+      "modified": false
+    },
+    {
+      "path": "lib/core/log.sh",
+      "original_sha256": "80b59f45d2505054b623a171cc184b67c376c8ea94fe280d0ecb6ddf3c5a740d",
+      "sha256": "a946a8f779b3a068fb8a37f17a8b4417122afdeecd053cca36647183be1a9db1",
+      "modified": true
+    },
+    {
+      "path": "lib/core/pkg_receipts.sh",
+      "original_sha256": "ec197ef81152c317859eacad7056d72b623660d45d5fbd4c3c6cb26725787f33",
+      "sha256": "6effa18b0d9282d8b58ea4cc38b8d69872c0dbcef50b3bfdfebcc93cc55707c8",
+      "modified": true
+    },
+    {
+      "path": "lib/core/sudo.sh",
+      "original_sha256": "4774ad26dccb4cf1621a9bbc76025a3e02930770401b1d6207b5ce2a7be39d1e",
+      "sha256": "4774ad26dccb4cf1621a9bbc76025a3e02930770401b1d6207b5ce2a7be39d1e",
+      "modified": false
+    },
+    {
+      "path": "lib/core/timeout.sh",
+      "original_sha256": "66070102b58eec80ced92e930816dcfdac85d847027cf5d5a3ac884feee18143",
+      "sha256": "66070102b58eec80ced92e930816dcfdac85d847027cf5d5a3ac884feee18143",
+      "modified": false
+    },
+    {
+      "path": "lib/core/timeouts.sh",
+      "original_sha256": "6fbd9a7086139f07139d82bcbdb58864d324cfb9224d0b1db8aea069ecf1a4fa",
+      "sha256": "6fbd9a7086139f07139d82bcbdb58864d324cfb9224d0b1db8aea069ecf1a4fa",
+      "modified": false
+    },
+    {
+      "path": "lib/core/ui.sh",
+      "original_sha256": "7b59120d1a8ac9431c9d6a86da646c9faa367550d3a574ed6ad2ac269e33f66b",
+      "sha256": "7b59120d1a8ac9431c9d6a86da646c9faa367550d3a574ed6ad2ac269e33f66b",
+      "modified": false
+    },
+    {
+      "path": "lib/clean/app_caches.sh",
+      "original_sha256": "ea4f85dcec4c86d6b6a2320b350411ccf832f8cb9adbb3926a4dabd6a4dd1dc1",
+      "sha256": "ea4f85dcec4c86d6b6a2320b350411ccf832f8cb9adbb3926a4dabd6a4dd1dc1",
+      "modified": false
+    },
+    {
+      "path": "lib/clean/apps.sh",
+      "original_sha256": "86062aed17c91274d7a726eb9989ebca2d7766800fa5ea71ab88295cc1f48e15",
+      "sha256": "55c4f323a1c306292a156caa4b5f201f3502db841d98bcc5aa195ccb8808f5a5",
+      "modified": true
+    },
+    {
+      "path": "lib/clean/brew.sh",
+      "original_sha256": "5e42aa2af5e6920d81ba9747616f296f5a43443d994f834955e5ff732f5d9c17",
+      "sha256": "4ad211b267d4b63c5b6617afa244cc81374bfbdc06b8f5f7f4b1f97ed0cb540c",
+      "modified": true
+    },
+    {
+      "path": "lib/clean/caches.sh",
+      "original_sha256": "8d04ed587ca9e61c878c9be112784c41c62da899aeacbc7ed334ea88aa1b5d95",
+      "sha256": "493d731b4003131e8a4c89d157ff0f73ec993085d26dbff9f3d8fdf4f20ee576",
+      "modified": true
+    },
+    {
+      "path": "lib/clean/dev.sh",
+      "original_sha256": "d3454c2c3753cd58e053e7f3f7df812bbd1aad2523c0c154a5aa501a7acca513",
+      "sha256": "d3454c2c3753cd58e053e7f3f7df812bbd1aad2523c0c154a5aa501a7acca513",
+      "modified": false
+    },
+    {
+      "path": "lib/clean/hints.sh",
+      "original_sha256": "63b7ce9f9656b20907787931ac4b05c30193cb4cc1365cb82752c9abfe7cfe19",
+      "sha256": "af038f876ce23db73d09873399aea6d4bf91825a7473297e6a1505e3f13526e2",
+      "modified": true
+    },
+    {
+      "path": "lib/clean/purge_shared.sh",
+      "original_sha256": "a1f079ec5feaf79cc6cfb3a7fccb3afd45f35486c00be87dfaaec1e0f91f7c55",
+      "sha256": "d4583bfffab67965aa63fa7238d319d91932918ce5520ed9b4620af8403ac7e3",
+      "modified": true
+    },
+    {
+      "path": "lib/clean/snapshots.sh",
+      "original_sha256": "4248131fd9c3cfd89f756e07288dfeb54ea9fc9497507881920ddaa595edcff8",
+      "sha256": "4248131fd9c3cfd89f756e07288dfeb54ea9fc9497507881920ddaa595edcff8",
+      "modified": false
+    },
+    {
+      "path": "lib/clean/system.sh",
+      "original_sha256": "59a236eaff34ece19f5b4c3ad3abac87cc25d154bdddd5a5ff090919aaa82727",
+      "sha256": "59a236eaff34ece19f5b4c3ad3abac87cc25d154bdddd5a5ff090919aaa82727",
+      "modified": false
+    },
+    {
+      "path": "lib/clean/user.sh",
+      "original_sha256": "851494bdc9c60fd7cb5f044408aca7af16fb3fca96906ca316a77dfae3f166e7",
+      "sha256": "851494bdc9c60fd7cb5f044408aca7af16fb3fca96906ca316a77dfae3f166e7",
+      "modified": false
+    }
+  ]
+}
