@@ -571,7 +571,6 @@ static void startGuard(void){
 static BOOL isUI(NSURL *url){return [url isFileURL]&&eq([url path],ui);}
 static void openURL(NSURL *url){if(!url||![[NSWorkspace sharedWorkspace] openURL:url])fail(@"Ouverture impossible. Vérifie les réglages du Mac.");}
 static id foreground(S *cmd,id x){
- if(installing)fail(@"Une mise à jour est en cours d’installation.");
  if(eq(cmd,@"guard-stop")){releaseInputs();return @YES;}
  if(tap)fail(@"Termine le nettoyage du clavier avec Échap.");
  if(eq(cmd,@"guard-start")){startGuard();return @YES;}
