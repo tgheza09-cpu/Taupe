@@ -1,0 +1,64 @@
+name: Publier une version stable
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Répétition privée ou distribution publique
+        type: choice
+        required: true
+        default: private-check
+        options:
+          - private-check
+          - public-release
+permissions:
+  contents: read
+concurrency:
+  group: taupe-stable
+  cancel-in-progress: false
+jobs:
+  checks:
+    uses: ./.github/workflows/checks.yml
+  release:
+    needs: checks
+    if: github.ref == 'refs/heads/main'
+    environment: distribution
+    runs-on: macos-15
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    env:
+      TAUPE_MODE: ${{ inputs.mode }}
+      TAUPE_REPOSITORY: ${{ vars.TAUPE_REPOSITORY }}
+      TAUPE_REPOSITORY_ID: ${{ vars.TAUPE_REPOSITORY_ID }}
+      TAUPE_OWNER_ID: ${{ vars.TAUPE_OWNER_ID }}
+      TAUPE_BUNDLE_ID: ${{ vars.TAUPE_BUNDLE_ID }}
+      TAUPE_APPROVED_SHA: ${{ vars.TAUPE_APPROVED_SHA }}
+      TAUPE_FIRST_RELEASE: ${{ vars.TAUPE_FIRST_RELEASE }}
+      SPARKLE_PUBLIC_KEY: ${{ vars.SPARKLE_PUBLIC_KEY }}
+      APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - name: Vérifier la visibilité du dépôt, le propriétaire et le commit approuvé
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/release.py check
+      - name: Contrôler les fichiers et récupérer le SDK épinglé
+        run: |
+          python3 tools/audit.py
+          python3 tools/fetch.py
+      - name: Signer, notariser et contrôler le paquet et le flux
+        env:
+          APPLE_P12_BASE64: ${{ secrets.APPLE_P12_BASE64 }}
+          APPLE_P12_PASSWORD: ${{ secrets.APPLE_P12_PASSWORD }}
+          ASC_KEY_BASE64: ${{ secrets.ASC_KEY_BASE64 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
+        run: python3 tools/sign.py
+      - name: Vérifier le brouillon, publier et relire le flux public
+        if: inputs.mode == 'public-release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/release.py publish

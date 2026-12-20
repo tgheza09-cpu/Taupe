@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; frame-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Taupe</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="workspace.css"></head>
+<body>
+<aside class="sidebar"><div class="window-space"></div><div class="brand"><div class="app-icon">t<span>•</span></div><div>Taupe<small>Entretien du Mac</small></div></div><nav id="navigation" aria-label="Navigation"></nav><div class="sidebar-bottom"><span class="local-dot"></span> Sur ton Mac</div></aside>
+<main><header class="topbar"><span id="breadcrumb">Accueil</span><span class="device-chip"><span class="device-dot"></span> macOS</span><button id="refresh" class="icon-button" title="Actualiser">↻</button></header><div id="content"></div></main>
+<div id="toast" role="status" hidden></div>
+<div id="modal" class="modal" hidden><section class="modal-card" role="dialog" aria-modal="true"><div class="modal-head"><h2 id="modal-title"></h2><button id="modal-close" class="icon-button" aria-label="Fermer">×</button></div><div id="modal-body"></div><div id="modal-actions" class="actions"></div></section></div>
+<div id="clean-screen" class="clean-screen" hidden><div class="clean-orb"></div><div class="clean-content"><div class="eyebrow">Nettoyage du clavier</div><h1>Nettoie tranquillement.</h1><div id="timer">1:30</div><div class="timer-track"><span id="timer-bar"></span></div><p>Appuie sur Échap pour terminer avant la fin.</p></div></div>
+<script src="bridge.js"></script><script src="app.js"></script></body></html>
