@@ -46,9 +46,9 @@ for f in u.glob('*.js'):subprocess.run(['node','--check',f],check=True)
 html=(u/'index.html').read_text()
 for f in re.findall('(?:src|href)="([^"]+)"',html):assert (u/f).is_file()
 cmds=set(re.findall(r"call\('([^']+)'",(u/'app.js').read_text()))
-code=Path('Taupe.m').read_text()+Path('Updates.inc').read_text()
+code=Path('Taupe.m').read_text()
 for cmd in cmds:assert ('eq(cmd,@"'+cmd+'")') in code,cmd
-assert len(cmds)==36,len(cmds)
+assert len(cmds)==33,len(cmds)
 print('JS requests mapped to native handlers',len(cmds))
 engine=folder/'Resources/Mole.tar.xz'
 assert hashlib.sha256(engine.read_bytes()).digest() in binary

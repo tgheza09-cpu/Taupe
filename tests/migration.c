@@ -1,5 +1,4 @@
 #include "../Migration.h"
-#include "../UpdatePolicy.h"
 #include <assert.h>
 #include <sys/wait.h>
 static const char *uid="11111111-2222-3333-4444-555555555555";
@@ -63,12 +62,5 @@ int main(int argc,char**argv){
  assert(argc==2);int base=open(argv[1],O_RDONLY|O_DIRECTORY);assert(base>=0);
  for(int i=0;i<10;i++)scenario(base,i);
  close(base);puts("10 transaction scenarios OK");
- const char *reject[]={"0.4.0","0.3.9","0.10.0-rc.1","0.5.0+dev","1.0","01.2.3","0.05.0","0.5.0.0","0.5.0 ","0.10000.0","v0.5.0","999999999999.0.0","","-1.0.1",NULL};
- for(size_t i=0;i<sizeof reject/sizeof *reject;i++)assert(!newerStable("0.4.0",reject[i]));
- assert(newerStable("0.4.0","0.4.1")&&newerStable("0.9.9","0.10.0")&&newerStable("1.9999.9","2.0.0"));
- for(int mask=0;mask<32;mask++){
-  assert(mayCheck(mask&1,mask&2,mask&4,mask&8,mask&16)==((mask&3)&&!(mask&28)));
-  assert(holdTermination(mask&1,mask&2,mask>>2)==(mask!=0));
- }
- puts("18 version cases and 32 combinations of update/termination state OK");
+ return 0;
 }

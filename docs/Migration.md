@@ -1,6 +1,6 @@
 # Données et récupération
 
-Toutes les références ci-dessous sont relatives à `~/Library/Application Support/Taupe/`. Le verrou de session `Settings/session.lock` est acquis avant l’ouverture des préférences et la récupération. La migration intervient au démarrage, avant le lancement de WebKit ou de Sparkle.
+Toutes les références ci-dessous sont relatives à `~/Library/Application Support/Taupe/`. Le verrou de session `Settings/session.lock` est acquis avant l’ouverture des préférences et la récupération. La migration intervient au démarrage, avant le lancement de WebKit.
 
 | Données de 0.3.0 | Passage du schéma 0 au schéma 1 |
 | --- | --- |
@@ -8,8 +8,6 @@ Toutes les références ci-dessous sont relatives à `~/Library/Application Supp
 | Logs/activity.json | Sauvegardé octet par octet et laissé en place. Les compteurs sont calculés sur tout le journal, même au-delà des 1 000 lignes affichées. |
 | Settings/Mole | Liste de protection conservée. |
 | Caches et fichiers temporaires | Aucune donnée de migration dans ces dossiers. |
-
-Les préférences de mise à jour introduites après 0.3.0 restent dans les préférences standard de Sparkle sous l’identifiant public stable. La migration 0 vers 1 ne les modifie pas.
 
 ## Transaction
 

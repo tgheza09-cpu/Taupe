@@ -15,15 +15,7 @@
 #include <ifaddrs.h>
 #include <net/if.h>
 #include <net/route.h>
-#if TAUPE_SPARKLE
-#ifdef T_CROSS
-#import "aux/SparkleABI.h"
-#else
-#import <Sparkle/Sparkle.h>
-#endif
-#endif
 #include "Migration.h"
-#include "UpdatePolicy.h"
 #include ".objects/Checksum.h"
 #define S NSString
 #define D NSDictionary
@@ -340,7 +332,7 @@ static D *clean(S *mode){
    S *base=join(home,cache?@"Library/Caches":@"Library/Logs");
    S *rel=[[[p substringFromIndex:[base length]+1] componentsSeparatedByString:@"/"] firstObject];
    S *ownID=[[NSBundle mainBundle] objectForInfoDictionaryKey:@"CFBundleIdentifier"];
-   if([[rel lowercaseString] hasPrefix:[ownID lowercaseString]]||[[rel lowercaseString] hasPrefix:@"org.sparkle-project."])continue;
+   if([[rel lowercaseString] hasPrefix:[ownID lowercaseString]])continue;
    if(![rel length]||[rel hasPrefix:@"."]||eq([rel lowercaseString],@"taupe")||([[rel lowercaseString] hasPrefix:@"com.apple."]&&!eq(rel,@"com.apple.Safari")))continue;
    BOOL overlap=NO;
    for(D *i in items)if(eq(p,i[@"path"])||under(p,i[@"path"])||under(i[@"path"],p)){overlap=YES;break;}
@@ -543,14 +535,14 @@ static CFMachPortRef tap;
 static CFRunLoopSourceRef source;
 static BOOL restoreSize;
 static unsigned generation;
-#include "Updates.inc"
+static BOOL holdTermination(BOOL job,BOOL guard,unsigned writes){return job||guard||writes>0;}
 static void releaseInputs(void){
  if(!tap)return;
  generation++;CGEventTapEnable(tap,false);
  if(source){CFRunLoopRemoveSource(CFRunLoopGetMain(),source,kCFRunLoopCommonModes);CFRelease(source);source=NULL;}
  CFMachPortInvalidate(tap);CFRelease(tap);tap=NULL;
  if(restoreSize&&([window styleMask]&(1UL<<14)))[window toggleFullScreen:nil];
- emit(@"guard-ended",[D new]);afterTask();
+ emit(@"guard-ended",[D new]);
 }
 static CGEventRef filterInput(CGEventTapProxy proxy,CGEventType type,CGEventRef event,void *unused){
  if(type==0xfffffffeu||type==0xffffffffu||(type==10&&CGEventGetIntegerValueField(event,9)==53)){
@@ -579,7 +571,6 @@ static void startGuard(void){
 static BOOL isUI(NSURL *url){return [url isFileURL]&&eq([url path],ui);}
 static void openURL(NSURL *url){if(!url||![[NSWorkspace sharedWorkspace] openURL:url])fail(@"Ouverture impossible. Vérifie les réglages du Mac.");}
 static id foreground(S *cmd,id x){
- if(eq(cmd,@"update-state")||eq(cmd,@"update-check")||eq(cmd,@"update-auto"))return updateRequest(cmd,x);
  if(installing)fail(@"Une mise à jour est en cours d’installation.");
  if(eq(cmd,@"guard-stop")){releaseInputs();return @YES;}
  if(tap)fail(@"Termine le nettoyage du clavier avec Échap.");
@@ -622,7 +613,7 @@ typedef void (^Reply)(id,NSString*);
   dispatch_async(serial,^{@autoreleasepool{
    id result=nil;S *error=nil;
    @try{result=background(cmd,x,y);}@catch(NSException *e){error=[e reason]?:@"Action interrompue.";}
-   dispatch_async(dispatch_get_main_queue(),^{if(job)busy=NO;if(writing)pendingWrites--;reply(error?nil:(result?:null),error);afterTask();});
+   dispatch_async(dispatch_get_main_queue(),^{if(job)busy=NO;if(writing)pendingWrites--;reply(error?nil:(result?:null),error);});
   }});
  }@catch(NSException *e){reply(nil,[e reason]?:@"Action indisponible.");}
 }
@@ -650,7 +641,6 @@ typedef void (^Reply)(id,NSString*);
  web=[[WKWebView alloc] initWithFrame:frame configuration:config];
  [web setNavigationDelegate:self];[window setContentView:web];[window center];
  [web loadFileURL:[NSURL fileURLWithPath:ui] allowingReadAccessToURL:[NSURL fileURLWithPath:[ui stringByDeletingLastPathComponent]]];
- startUpdates();
  [window makeKeyAndOrderFront:nil];[[NSApplication sharedApplication] activateIgnoringOtherApps:YES];
 }
 @end

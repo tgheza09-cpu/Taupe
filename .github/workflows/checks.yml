@@ -16,10 +16,9 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Inventaire, politique du flux et migrations
+      - name: Inventaire et migrations
         run: |
           python3 tools/audit.py
-          python3 -m unittest discover -s tests
           cc -O2 -Wno-deprecated-declarations tests/migration.c -lcrypto -o "$RUNNER_TEMP/test"
           "$RUNNER_TEMP/test" "$(mktemp -d)"
       - name: Rechercher les secrets dans les sources et leur historique
@@ -38,11 +37,10 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
           persist-credentials: false
-      - name: Compiler avec le SDK Apple et tester les signatures éphémères
+      - name: Compiler avec le SDK Apple
         run: |
           test "$(uname -m)" = arm64
-          python3 tools/fetch.py
-          python3 tools/mac_test.py
+          python3 build.py
       - name: Tester les migrations et l’interface
         run: |
           npm install --ignore-scripts --no-audit --no-fund --no-save --prefix "$RUNNER_TEMP/pw" playwright@1.56.1

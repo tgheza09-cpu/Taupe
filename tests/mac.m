@@ -31,24 +31,5 @@ int main(void){@autoreleasepool{
  BOOL refused=NO;@try{readAndMigrate();}@catch(NSException *e){refused=YES;}
  assert(refused&&eq(readJSON(PrefsFile),legacy));
  assert([FM removeItemAtPath:root error:NULL]);
-#if TAUPE_SPARKLE
- // Real delegate callbacks with no network or application termination.
- TUpdates *bridge=[TUpdates new];
- TaupeDelegate *host=[TaupeDelegate new];
- __block BOOL requested=NO;
- busy=YES;
- assert([host applicationShouldTerminate:nil]==0);
- assert(![bridge updater:nil mayPerformUpdateCheck:SPUUpdateCheckUpdates error:NULL]);
- assert([bridge updater:nil shouldPostponeRelaunchForUpdate:nil untilInvokingBlock:^{requested=YES;}]);
- afterTask();assert(!requested&&!installing&&delayedInstall);
- busy=NO;pendingWrites=1;afterTask();assert(!installing&&delayedInstall);
- pendingWrites=0;afterTask();assert(installing&&!delayedInstall);
- assert([host applicationShouldTerminate:nil]==1);
- installing=NO;
- assert([bridge updater:nil willInstallUpdateOnQuit:nil immediateInstallationBlock:^{requested=YES;}]);
- assert(queued&&!requested&&!installing);
- busy=YES;assert([host applicationShouldTerminate:nil]==0);
- busy=NO;assert([host applicationShouldTerminate:nil]==1);
-#endif
  puts("macOS migration test OK");return 0;
 }}

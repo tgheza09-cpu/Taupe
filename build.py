@@ -1,19 +1,8 @@
-"""Build Taupe for development or sign a macOS distribution with Sparkle."""
+"""Build the Taupe application and its local ZIP."""
+from tools.config import VERSION as version, BUILD
 import pathlib,sys,shutil,os,tarfile,struct,subprocess,plistlib,zipfile,io,lzma,hashlib,json
 P=pathlib.Path
 os.chdir(P(__file__).resolve().parent)
-import argparse
-from tools.config import VERSION as version, BUILD, SDK, settings
-args=argparse.ArgumentParser()
-mode=args.add_mutually_exclusive_group()
-mode.add_argument('--release',action='store_true')
-mode.add_argument('--integration-test',action='store_true')
-opts=args.parse_args()
-sparkle=opts.release or opts.integration_test
-if sparkle and sys.platform!='darwin':sys.exit("Sparkle requires macOS")
-extra=settings() if sparkle else {}
-identity=os.environ['TAUPE_SIGN_ID'] if opts.release else '-'
-if opts.release and not __import__('re').fullmatch('[A-Fa-f0-9]{40}',identity):sys.exit("Developer ID identity required")
 base=P('out')/('Taupe-'+version)
 app=base/'Taupe.app'
 contents=app/'Contents'
@@ -23,7 +12,6 @@ if app.exists():shutil.rmtree(app)
 (res/'ui').mkdir(parents=True)
 binary.parent.mkdir()
 manifest=dict(CFBundleIdentifier='org.taupeapp.Taupe',CFBundleDevelopmentRegion='fr',CFBundleExecutable='Taupe',CFBundleIconFile='Taupe.icns',CFBundleInfoDictionaryVersion='6.0',CFBundleName='Taupe',CFBundleDisplayName='Taupe',CFBundlePackageType='APPL',CFBundleShortVersionString=version,CFBundleVersion=str(BUILD),LSMinimumSystemVersion='13.0',NSHighResolutionCapable=True,NSPrincipalClass='NSApplication',LSApplicationCategoryType='public.app-category.utilities',NSAppleEventsUsageDescription='Taupe utilise le Finder pour vider la Corbeille sur confirmation et lit les éléments de session avec System Events.',NSDesktopFolderUsageDescription='Rechercher les fichiers que tu souhaites trier sur le Bureau.',NSDocumentsFolderUsageDescription='Analyser les fichiers et projets que tu souhaites trier.',NSDownloadsFolderUsageDescription='Repérer les anciens téléchargements et installateurs.',NSHumanReadableCopyright='Taupe · GPLv3 · Mole CLI (macOS)')
-manifest.update(extra)
 (contents/'Info.plist').write_bytes(plistlib.dumps(manifest,fmt=plistlib.FMT_BINARY))
 # Original icons through 512px, retaining small Retina variants.
 ic=P('Taupe.icns').read_bytes();o=8;chunks=[]
@@ -34,7 +22,7 @@ while o<len(ic):
 body=b''.join(chunks)
 (res/'Taupe.icns').write_bytes(struct.pack('>4sI',b'icns',8+len(body))+body)
 for name in ['index.html','app.js','bridge.js','workspace.css','style.css']:shutil.copyfile('ui/'+name,res/'ui'/name)
-for item in ['LICENSE','CREDITS.md','engine-manifest.json','licenses/Mole-trademark.md']+(['licenses/Sparkle-2.11.0.txt'] if sparkle else []):
+for item in ['LICENSE','CREDITS.md','engine-manifest.json','licenses/Mole-trademark.md']:
  shutil.copyfile(item,res/P(item).name)
 # Only the dry-run command and its dependencies are needed. Preserve entire script files.
 files=[P('Engine/bin/clean.sh'),*sorted(P('Engine/lib/core').glob('*.sh')),*sorted(P('Engine/lib/clean').glob('*.sh'))]
@@ -52,34 +40,16 @@ archive=lzma.compress(raw.getvalue(),preset=7|lzma.PRESET_EXTREME)
 P('.objects').mkdir(exist_ok=True)
 P('.objects/Checksum.h').write_text('static const volatile unsigned char moleHash[32]={'+','.join(map(str,hashlib.sha256(archive).digest()))+'};\n')
 if sys.platform=='darwin':
- flags=['-DTAUPE_SPARKLE=1','-F'+str(SDK),'-framework','Sparkle','-Wl,-rpath,@executable_path/../Frameworks'] if sparkle else []
- subprocess.run(['xcrun','clang',*flags,'-mmacosx-version-min=13.0','-arch','arm64','-fobjc-arc','-fblocks','-Oz','-framework','Cocoa','-framework','WebKit','-framework','ApplicationServices','-framework','CoreGraphics','-framework','CoreFoundation','-o',str(binary),'Taupe.m'],check=True)
+ subprocess.run(['xcrun','clang','-mmacosx-version-min=13.0','-arch','arm64','-fobjc-arc','-fblocks','-Oz','-framework','Cocoa','-framework','WebKit','-framework','ApplicationServices','-framework','CoreGraphics','-framework','CoreFoundation','-o',str(binary),'Taupe.m'],check=True)
  subprocess.run(['strip','-x',str(binary)],check=True)
 else:
  subprocess.run([sys.executable,'aux/cross.py'],check=True)
  shutil.copyfile('.objects/Taupe',binary)
 binary.chmod(0o755)
 if sys.platform=='darwin':
- def sign(path,extra=()):
-  subprocess.run(['codesign','--force','--options','runtime','--timestamp' if opts.release else '--timestamp=none','--sign',identity,*extra,str(path)],check=True)
- if sparkle:
-  framework=contents/'Frameworks/Sparkle.framework'
-  framework.parent.mkdir()
-  subprocess.run(['ditto',SDK/'Sparkle.framework',framework],check=True)
-  versionDir=framework/'Versions/B'
-  # Non-sandboxed host. Remove unused XPC services and development headers.
-  for item in ('Headers','PrivateHeaders','Modules','XPCServices'):
-   link=framework/item
-   if link.is_symlink():link.unlink()
-   shutil.rmtree(versionDir/item)
-  sign(versionDir/'Autoupdate')
-  sign(versionDir/'Updater.app')
-  sign(framework)
- sign(app,['--entitlements','tools/entitlements.plist'])
+ subprocess.run(['codesign','--force','--sign','-','--entitlements','tools/entitlements.plist',app],check=True)
  subprocess.run(['codesign','--verify','--deep','--strict',app],check=True)
-# Distribution is zipped only after successful notarization and stapling.
-if not sparkle:
- with zipfile.ZipFile(P('out')/(base.name+'-local.zip'),'w',zipfile.ZIP_DEFLATED,compresslevel=9) as z:
-  for f in sorted(app.rglob('*')):
-   if f.is_file():z.write(f,f.relative_to('out'))
+with zipfile.ZipFile(P('out')/(base.name+'-local.zip'),'w',zipfile.ZIP_DEFLATED,compresslevel=9) as z:
+ for f in sorted(app.rglob('*')):
+  if f.is_file():z.write(f,f.relative_to('out'))
 print('Bundle',sum(f.stat().st_size for f in app.rglob('*') if f.is_file()),'bytes, Mole',len(archive),'bytes, preview scripts',len(files))

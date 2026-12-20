@@ -271,45 +271,15 @@ async function setup(){
  button('Actualiser',setup),button('Terminer',async()=>{info.prefs=await call('setup-complete');close();},'primary')]);
  document.querySelectorAll('[data-permission]').forEach(b=>b.onclick=safe(async()=>{await call('permission-open',b.dataset.permission);}));
 }
-function drawUpdates(state){
- const toggle=$('#update-auto'),check=$('#update-check');
- if(!toggle||!check)return;
- const locked=!state.configured||state.installing||state.checking||state.queued;
- toggle.disabled=check.disabled=Boolean(locked);
- toggle.checked=Boolean(state.automatic);
- $('#update-text').textContent=state.message||(state.configured?'Version stable · GitHub Releases':'Service indisponible.');
- const last=Date.parse(state.last);
- $('#update-last').textContent=Number.isFinite(last)?'Dernière recherche le '+new Date(last).toLocaleString('fr-CH'):'';
-}
-api?.on('update-state',drawUpdates);
-async function refreshUpdates(action,value){
- const toggle=$('#update-auto'),check=$('#update-check');
- if(!toggle)return;
- toggle.disabled=check.disabled=true;
- try{
-  const state=action==='auto'?await call('update-auto',value):action==='check'?await call('update-check'):await call('update-state');
-  drawUpdates(state);
- }catch(e){
-  if(action)await refreshUpdates();
-  else drawUpdates({message:'Service indisponible.'});
-  throw e;
- }
-}
 function renderSettings(){
  $('#content').innerHTML=intro('Préférences','Réglages','Configure les autorisations et les données de Taupe.')+
- '<div class="panel update-panel"><h2>Mises à jour de Taupe <small>· '+esc(info.version)+'</small></h2>'+
- '<label class="row"><div><strong>Mises à jour automatiques</strong><small>Recherche quotidienne et téléchargement des versions stables signées. Installation à la fermeture de Taupe, une fois tes opérations terminées.</small></div><input type="checkbox" role="switch" id="update-auto" disabled></label>'+
- '<div class="update-info"><button class="button secondary" id="update-check" disabled>Rechercher une mise à jour</button><div role="status"><span id="update-text">Lecture des réglages…</span><small id="update-last"></small></div></div></div>'+
  '<div class="panel"><h2>Autorisations</h2><label class="row"><div><strong>Mode standard</strong><small>Les actions utilisent les droits de ta session.</small></div><input type="radio" name="auth" value="standard" '+(info.prefs.authorization==='standard'?'checked':'')+'></label>'+
  '<label class="row"><div><strong>Autorisation système à la demande</strong><small>Permet le cache réseau. macOS peut demander Touch ID ou le mot de passe dans sa propre fenêtre.</small></div><input type="radio" name="auth" value="system" '+(info.prefs.authorization==='system'?'checked':'')+'></label></div>'+
  '<div class="actions"><button id="setup-open" class="button secondary">Configurer les autorisations</button></div><h2 class="section-title">Données locales</h2><div class="panel"><p class="muted">'+esc(info.root)+'</p><p id="own-size" class="muted">Mesure…</p><div class="actions"><button id="storage-open" class="button secondary">Ouvrir le dossier</button><button id="cache-clear" class="button secondary">Vider les caches</button></div></div>'+
- '<p class="muted">Ce dossier regroupe tes réglages, sauvegardes, caches et journaux. macOS gère les autorisations, les préférences de Sparkle et les téléchargements de mise à jour.</p>'+
+ '<p class="muted">Ce dossier regroupe tes réglages, sauvegardes, caches et journaux.</p>'+
  '<p class="muted">Taupe '+esc(info.version)+' · Interface indépendante basée sur Mole · GPLv3</p>';
  document.querySelectorAll('[name=auth]').forEach(r=>r.onchange=safe(async()=>{info.prefs=await call('settings',{authorization:r.value});toast('Réglage enregistré.');}));
  bind('#setup-open',setup);bind('#storage-open',()=>call('storage'));bind('#cache-clear',async()=>{if(await call('clear-caches')){toast('Caches vidés.');await ownSize();}});
- $('#update-auto').onchange=safe(e=>refreshUpdates('auto',e.target.checked));
- bind('#update-check',()=>refreshUpdates('check'));
- safe(refreshUpdates)();
  safe(ownSize)();
 }
 async function ownSize(){const r=await call('storage-size');if($('#own-size'))$('#own-size').textContent=bytes(r.bytes)+(r.partial?' au minimum':'')+' utilisés par Taupe';}

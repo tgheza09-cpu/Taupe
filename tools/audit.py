@@ -11,7 +11,7 @@ for path in names:
     require(path.is_file() and not path.is_symlink(),path)
     require(path.parts[0] in {'Engine','licenses','ui','tools','tests','docs','aux','.github'} or
             str(path) in {'LICENSE','.gitignore','CREDITS.md','README.md','SECURITY.md','Migration.h','Safety.h','Data.inc',
-                           'Updates.inc','Taupe.m','Taupe.icns','build.py','verify.sh','version.json','engine-manifest.json','UpdatePolicy.h'},path)
+                           'Taupe.m','Taupe.icns','build.py','verify.sh','version.json','engine-manifest.json'},path)
     require(path.name in {'LICENSE','.gitignore'} or path.suffix in {'.h','.inc','.m','.c','.swift','.icns','.sh','.md','.txt',
                   '.css','.html','.js','.cjs','.json','.py','.plist','.yml'},path)
     require(path.name not in {'preferences.json','activity.json','auth.json','secrets.json','credentials.json'},path)

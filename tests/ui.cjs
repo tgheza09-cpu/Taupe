@@ -8,7 +8,6 @@ let count=0;
 const pass=name=>console.log(++count,name),errors=[];
 page.on('pageerror',e=>errors.push(e.message));
 await page.addInitScript(()=>{
- window.state={configured:true,automatic:false,last:null};
  window.requests=[];window.failNext=false;window.gone=false;
  const handler={postMessage:async msg=>{
   const [name,x,y]=msg;requests.push(msg);
@@ -16,11 +15,8 @@ await page.addInitScript(()=>{
   const sample={id:'key',items:[{id:'one',name:'<script>test</script>',path:'/A & B/t',label:'Cache',bytes:30},{id:'two',group:'installers',name:'B',path:'/B',bytes:10}]};
   const common={date:new Date().toISOString(),bytes:30,moved:1,items:['B'],failed:[]};
   if(name==='extra-apply')window.gone=true;
-  if(name==='update-auto'){state.automatic=x;state.message=x?'Recherche et téléchargement automatiques activés.':'Recherche manuelle uniquement.';}
-  if(name==='update-check')state.checking=true;
   const data={
-   'update-state':state,'update-auto':state,'update-check':state,
-   info:{version:'0.4.0',home:'/Users/Essai',root:'/Users/Essai/Library/Application Support/Taupe',prefs:{authorization:'standard',setupComplete:false}},
+   info:{version:'0.4.1',home:'/Users/Essai',root:'/Users/Essai/Library/Application Support/Taupe',prefs:{authorization:'standard',setupComplete:false}},
    history:[{...common,type:'Entretien'}],monitor:{cpu:{idle:20,total:50},memory:{free:1000,total:4000},disk:{total:5000,free:100},battery:65},
    permissions:{accessibility:false},'permission-open':true,'setup-complete':{authorization:'standard',setupComplete:true},'storage-size':{bytes:5},
    settings:x,scan:sample,apply:common,'extra-apply':common,'file-scan':sample,'app-plan':sample,'privacy-plan':sample,
@@ -50,15 +46,6 @@ try{
  await go('apps');await vis('[data-app]');await hidden('#modal');pass('Applications accessibles après inventaire');
  await click('[data-app]');await vis('#all');await primary();await vis('#modal-actions .primary');await primary();await hidden('#modal');await vis('#app-list');assert.equal(await l('[data-app]').count(),0);pass('Liste actualisée après désinstallation');
  await go('settings');await click('[name=auth][value=system]');await click('#setup-open');await vis('[data-permission=automation]');await quit();pass('Réouverture de la configuration');
- assert(!(await l('#update-auto').isChecked()));assert.equal(await l('#update-check').innerText(),'Rechercher une mise à jour');
- await click('#update-check');assert(await l('#update-check').isDisabled());pass('Recherche manuelle sans activation automatique');
- await page.evaluate(()=>window.taupeEvent('update-state',Object.assign(state,{checking:false,last:'2026-01-02T12:00:00Z',message:'À jour'})));
- assert.match(await l('#update-last').innerText(),/2026/);await click('#update-auto');assert(await l('#update-auto').isChecked());
- await go('home');await go('settings');assert(await l('#update-auto').isChecked());pass('Activation, date et retour aux réglages');
- await page.evaluate(()=>window.failNext=true);await click('#update-auto');await vis('#toast');assert(await l('#update-auto').isChecked());pass('Retour à la valeur effective après refus');
- await click('#update-auto');assert(!(await l('#update-auto').isChecked()));pass('Désactivation');
- await page.evaluate(()=>window.taupeEvent('update-state',{configured:true,queued:true,message:'À la fermeture'}));assert(await l('#update-check').isDisabled());assert.equal(await l('#update-text').innerText(),'À la fermeture');pass('Installation en attente');
- await page.evaluate(()=>window.taupeEvent('update-state',{configured:false,message:'Hors ligne'}));assert(await l('#update-auto').isDisabled());pass('Édition sans flux');
  await go('performance');await click('#perf-full');await vis('[data-service=network]');assert(!(await l('[data-service=network]').isChecked()));pass('Action administrateur facultative');await quit();
  await click('#mole-status');await vis('#modal-actions button');assert.match(await l('#modal-body').innerText(),/Modèle test/);await quit();pass('Détail du Mac');
  await go('history');assert.match(await l('#content').innerText(),/Entretien/);pass('Journal');

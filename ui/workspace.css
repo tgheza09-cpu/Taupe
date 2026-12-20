@@ -51,15 +51,3 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#d7cce8;font:inherit}
 .sample-chart{align-items:flex-end}
 .nav-item:focus-visible,.tiny-button:focus-visible,.button:focus-visible{outline:2px solid #c6a6f6;outline-offset:2px}
 @media(prefers-reduced-motion:reduce){.clean-orb{animation:none}}
-.update-panel{margin-bottom:18px}
-.update-panel h2 small{font-size:14px;font-weight:500;opacity:.7}
-.update-info{display:flex;gap:18px;align-items:center;flex-wrap:wrap;padding-top:12px}
-.update-info div{font-size:13px;flex:1;min-width:180px;line-height:1.45}
-.update-info small{opacity:.7;display:block}
-#update-auto{appearance:none;-webkit-appearance:none;flex:none;width:44px;height:26px;padding:3px;box-sizing:border-box;border-radius:16px;background:#78718a;cursor:pointer}
-#update-auto:before{content:"";display:block;background:white;border-radius:50%;width:20px;height:20px;box-shadow:0 1px 4px #0003}
-#update-auto:checked{background:#a877fa}
-#update-auto:checked:before{transform:translateX(18px)}
-#update-auto:disabled{opacity:.55;cursor:default}
-#update-auto:focus-visible{outline:3px solid #d7b9ff;outline-offset:3px}
-@media(prefers-reduced-motion:no-preference){#update-auto,#update-auto:before{transition:background .15s,transform .15s}}
